@@ -9,19 +9,38 @@ teleop_twist_joy_node:
       x: 1.0
       y: 1.0
       z: 0.0
-    
+    offset_linear:
+      x: 0.0
+      y: 0.0
+      z: 0.0    
     scale_linear_turbo:
       x: 1.5
-
+    offset_linear_turbo:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+    
     axis_angular:  # Left thumb stick horizontal
       roll: 5
       pitch: -1
       yaw: 2
     
     scale_angular:
-      roll: -1.0
+      roll: -0.5
       pitch: 0.0
       yaw: 1.0
+    offset_angular:
+      roll: -1.0
+      pitch: 0.0
+      yaw: 0.0
+    scale_angular_turbo:
+      roll: 1.0
+      pitch: 0.0
+      yaw: 0.0
+    offset_angular_turbo:
+      roll: 0.0
+      pitch: 0.0
+      yaw: 0.0
     
     enable_button: 0  # Left trigger button
     enable_turbo_button: -1  # Right trigger button

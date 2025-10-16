@@ -72,9 +72,11 @@ struct TeleopTwistJoy::Impl
 
   std::map<std::string, int64_t> axis_linear_map;
   std::map<std::string, std::map<std::string, double>> scale_linear_map;
+  std::map<std::string, std::map<std::string, double>> offset_linear_map;
 
   std::map<std::string, int64_t> axis_angular_map;
   std::map<std::string, std::map<std::string, double>> scale_angular_map;
+  std::map<std::string, std::map<std::string, double>> offset_angular_map;
 
   bool sent_disable_msg;
 };
@@ -133,6 +135,14 @@ TeleopTwistJoy::TeleopTwistJoy(const rclcpp::NodeOptions& options) : Node("teleo
   this->declare_parameters("scale_linear", default_scale_linear_normal_map);
   this->get_parameters("scale_linear", pimpl_->scale_linear_map["normal"]);
 
+  std::map<std::string, double> default_offset_linear_normal_map{
+    {"x", 0.0},
+    {"y", 0.0},
+    {"z", 0.0},
+  };
+  this->declare_parameters("offset_linear", default_offset_linear_normal_map);
+  this->get_parameters("offset_linear", pimpl_->offset_linear_map["normal"]);
+
   std::map<std::string, double> default_scale_linear_turbo_map{
     {"x", 1.0},
     {"y", 0.0},
@@ -140,6 +150,14 @@ TeleopTwistJoy::TeleopTwistJoy(const rclcpp::NodeOptions& options) : Node("teleo
   };
   this->declare_parameters("scale_linear_turbo", default_scale_linear_turbo_map);
   this->get_parameters("scale_linear_turbo", pimpl_->scale_linear_map["turbo"]);
+
+  std::map<std::string, double> default_offset_linear_turbo_map{
+    {"x", 0.0},
+    {"y", 0.0},
+    {"z", 0.0},
+  };
+  this->declare_parameters("offset_linear_turbo", default_offset_linear_turbo_map);
+  this->get_parameters("offset_linear_turbo", pimpl_->offset_linear_map["turbo"]);
 
   std::map<std::string, double> default_scale_angular_normal_map{
     {"yaw", 0.5},
@@ -149,6 +167,14 @@ TeleopTwistJoy::TeleopTwistJoy(const rclcpp::NodeOptions& options) : Node("teleo
   this->declare_parameters("scale_angular", default_scale_angular_normal_map);
   this->get_parameters("scale_angular", pimpl_->scale_angular_map["normal"]);
 
+  std::map<std::string, double> default_offset_angular_normal_map{
+    {"yaw", 0.0},
+    {"pitch", 0.0},
+    {"roll", 0.0},
+  };
+  this->declare_parameters("offset_angular", default_offset_angular_normal_map);
+  this->get_parameters("offset_angular", pimpl_->offset_angular_map["normal"]);
+
   std::map<std::string, double> default_scale_angular_turbo_map{
     {"yaw", 1.0},
     {"pitch", 0.0},
@@ -157,6 +183,14 @@ TeleopTwistJoy::TeleopTwistJoy(const rclcpp::NodeOptions& options) : Node("teleo
   this->declare_parameters("scale_angular_turbo", default_scale_angular_turbo_map);
   this->get_parameters("scale_angular_turbo", pimpl_->scale_angular_map["turbo"]);
 
+  std::map<std::string, double> default_offset_angular_turbo_map{
+    {"yaw", 0.0},
+    {"pitch", 0.0},
+    {"roll", 0.0},
+  };
+  this->declare_parameters("offset_angular_turbo", default_offset_angular_turbo_map);
+  this->get_parameters("offset_angular_turbo", pimpl_->offset_angular_map["turbo"]);
+  
   ROS_INFO_COND_NAMED(pimpl_->require_enable_button, "TeleopTwistJoy",
       "Teleop enable button %" PRId64 ".", pimpl_->enable_button);
   ROS_INFO_COND_NAMED(pimpl_->enable_turbo_button >= 0, "TeleopTwistJoy",
@@ -191,9 +225,13 @@ TeleopTwistJoy::TeleopTwistJoy(const rclcpp::NodeOptions& options) : Node("teleo
                                               "axis_angular.yaw", "axis_angular.pitch", "axis_angular.roll",
                                               "enable_button", "enable_turbo_button"};
     static std::set<std::string> doubleparams = {"scale_linear.x", "scale_linear.y", "scale_linear.z",
+                                                 "offset_linear.x", "offset_linear.y", "offset_linear.z",
                                                  "scale_linear_turbo.x", "scale_linear_turbo.y", "scale_linear_turbo.z",
+                                                 "offset_linear_turbo.x", "offset_linear_turbo.y", "offset_linear_turbo.z",
                                                  "scale_angular.yaw", "scale_angular.pitch", "scale_angular.roll",
-                                                 "scale_angular_turbo.yaw", "scale_angular_turbo.pitch", "scale_angular_turbo.roll"};
+                                                 "offset_angular.yaw", "offset_angular.pitch", "offset_angular.roll",
+                                                 "scale_angular_turbo.yaw", "scale_angular_turbo.pitch", "scale_angular_turbo.roll",
+                                                 "offset_angular_turbo.yaw", "offset_angular_turbo.pitch", "offset_angular_turbo.roll"};
     static std::set<std::string> boolparams = {"require_enable_button"};
     auto result = rcl_interfaces::msg::SetParametersResult();
     result.successful = true;
@@ -284,6 +322,18 @@ TeleopTwistJoy::TeleopTwistJoy(const rclcpp::NodeOptions& options) : Node("teleo
       {
         this->pimpl_->scale_linear_map["turbo"]["z"] = parameter.get_value<rclcpp::PARAMETER_DOUBLE>();
       }
+      else if (parameter.get_name() == "offset_linear_turbo.x")
+      {
+        this->pimpl_->offset_linear_map["turbo"]["x"] = parameter.get_value<rclcpp::PARAMETER_DOUBLE>();
+      }
+      else if (parameter.get_name() == "offset_linear_turbo.y")
+      {
+        this->pimpl_->offset_linear_map["turbo"]["y"] = parameter.get_value<rclcpp::PARAMETER_DOUBLE>();
+      }
+      else if (parameter.get_name() == "offset_linear_turbo.z")
+      {
+        this->pimpl_->offset_linear_map["turbo"]["z"] = parameter.get_value<rclcpp::PARAMETER_DOUBLE>();
+      }
       else if (parameter.get_name() == "scale_linear.x")
       {
         this->pimpl_->scale_linear_map["normal"]["x"] = parameter.get_value<rclcpp::PARAMETER_DOUBLE>();
@@ -295,6 +345,18 @@ TeleopTwistJoy::TeleopTwistJoy(const rclcpp::NodeOptions& options) : Node("teleo
       else if (parameter.get_name() == "scale_linear.z")
       {
         this->pimpl_->scale_linear_map["normal"]["z"] = parameter.get_value<rclcpp::PARAMETER_DOUBLE>();
+      }
+      else if (parameter.get_name() == "offset_linear.x")
+      {
+        this->pimpl_->offset_linear_map["normal"]["x"] = parameter.get_value<rclcpp::PARAMETER_DOUBLE>();
+      }
+      else if (parameter.get_name() == "offset_linear.y")
+      {
+        this->pimpl_->offset_linear_map["normal"]["y"] = parameter.get_value<rclcpp::PARAMETER_DOUBLE>();
+      }
+      else if (parameter.get_name() == "offset_linear.z")
+      {
+        this->pimpl_->offset_linear_map["normal"]["z"] = parameter.get_value<rclcpp::PARAMETER_DOUBLE>();
       }
       else if (parameter.get_name() == "scale_angular_turbo.yaw")
       {
@@ -308,6 +370,18 @@ TeleopTwistJoy::TeleopTwistJoy(const rclcpp::NodeOptions& options) : Node("teleo
       {
         this->pimpl_->scale_angular_map["turbo"]["roll"] = parameter.get_value<rclcpp::PARAMETER_DOUBLE>();
       }
+      else if (parameter.get_name() == "offset_angular_turbo.yaw")
+      {
+        this->pimpl_->offset_angular_map["turbo"]["yaw"] = parameter.get_value<rclcpp::PARAMETER_DOUBLE>();
+      }
+      else if (parameter.get_name() == "offset_angular_turbo.pitch")
+      {
+        this->pimpl_->offset_angular_map["turbo"]["pitch"] = parameter.get_value<rclcpp::PARAMETER_DOUBLE>();
+      }
+      else if (parameter.get_name() == "offset_angular_turbo.roll")
+      {
+        this->pimpl_->offset_angular_map["turbo"]["roll"] = parameter.get_value<rclcpp::PARAMETER_DOUBLE>();
+      }
       else if (parameter.get_name() == "scale_angular.yaw")
       {
         this->pimpl_->scale_angular_map["normal"]["yaw"] = parameter.get_value<rclcpp::PARAMETER_DOUBLE>();
@@ -319,6 +393,18 @@ TeleopTwistJoy::TeleopTwistJoy(const rclcpp::NodeOptions& options) : Node("teleo
       else if (parameter.get_name() == "scale_angular.roll")
       {
         this->pimpl_->scale_angular_map["normal"]["roll"] = parameter.get_value<rclcpp::PARAMETER_DOUBLE>();
+      }
+      else if (parameter.get_name() == "offset_angular.yaw")
+      {
+        this->pimpl_->offset_angular_map["normal"]["yaw"] = parameter.get_value<rclcpp::PARAMETER_DOUBLE>();
+      }
+      else if (parameter.get_name() == "offset_angular.pitch")
+      {
+        this->pimpl_->offset_angular_map["normal"]["pitch"] = parameter.get_value<rclcpp::PARAMETER_DOUBLE>();
+      }
+      else if (parameter.get_name() == "offset_angular.roll")
+      {
+        this->pimpl_->offset_angular_map["normal"]["roll"] = parameter.get_value<rclcpp::PARAMETER_DOUBLE>();
       }
     }
     return result;
@@ -333,17 +419,18 @@ TeleopTwistJoy::~TeleopTwistJoy()
 }
 
 double getVal(const sensor_msgs::msg::Joy::SharedPtr joy_msg, const std::map<std::string, int64_t>& axis_map,
-              const std::map<std::string, double>& scale_map, const std::string& fieldname)
+              const std::map<std::string, double>& scale_map, const std::map<std::string, double>& offset_map, const std::string& fieldname)
 {
   if (axis_map.find(fieldname) == axis_map.end() ||
       axis_map.at(fieldname) == -1L ||
       scale_map.find(fieldname) == scale_map.end() ||
+      offset_map.find(fieldname) == offset_map.end() ||
       static_cast<int>(joy_msg->axes.size()) <= axis_map.at(fieldname))
   {
     return 0.0;
   }
 
-  return joy_msg->axes[axis_map.at(fieldname)] * scale_map.at(fieldname);
+  return (joy_msg->axes[axis_map.at(fieldname)] + offset_map.at(fieldname)) * scale_map.at(fieldname);
 }
 
 void TeleopTwistJoy::Impl::sendCmdVelMsg(const sensor_msgs::msg::Joy::SharedPtr joy_msg,
@@ -368,15 +455,15 @@ void TeleopTwistJoy::Impl::fillCmdVelMsg(
   const std::string & which_map,
   geometry_msgs::msg::Twist * cmd_vel_msg)
 {
-  double lin_x = getVal(joy_msg, axis_linear_map, scale_linear_map[which_map], "x");
-  double ang_z = getVal(joy_msg, axis_angular_map, scale_angular_map[which_map], "yaw");
+  double lin_x = getVal(joy_msg, axis_linear_map, scale_linear_map[which_map], offset_linear_map[which_map], "x");
+  double ang_z = getVal(joy_msg, axis_angular_map, scale_angular_map[which_map], offset_angular_map[which_map], "yaw");
 
   cmd_vel_msg->linear.x = lin_x;
-  cmd_vel_msg->linear.y = getVal(joy_msg, axis_linear_map, scale_linear_map[which_map], "y");
-  cmd_vel_msg->linear.z = getVal(joy_msg, axis_linear_map, scale_linear_map[which_map], "z");
+  cmd_vel_msg->linear.y = getVal(joy_msg, axis_linear_map, scale_linear_map[which_map], offset_linear_map[which_map], "y");
+  cmd_vel_msg->linear.z = getVal(joy_msg, axis_linear_map, scale_linear_map[which_map], offset_linear_map[which_map], "z");
   cmd_vel_msg->angular.z = (lin_x < 0.0 && inverted_reverse) ? -ang_z : ang_z;
-  cmd_vel_msg->angular.y = getVal(joy_msg, axis_angular_map, scale_angular_map[which_map], "pitch");
-  cmd_vel_msg->angular.x = getVal(joy_msg, axis_angular_map, scale_angular_map[which_map], "roll");
+  cmd_vel_msg->angular.y = getVal(joy_msg, axis_angular_map, scale_angular_map[which_map], offset_angular_map[which_map], "pitch");
+  cmd_vel_msg->angular.x = getVal(joy_msg, axis_angular_map, scale_angular_map[which_map], offset_angular_map[which_map], "roll");
 }
 
 void TeleopTwistJoy::Impl::joyCallback(const sensor_msgs::msg::Joy::SharedPtr joy_msg)
