@@ -1,0 +1,15 @@
+[Unit]
+Description=Generic joystick teleop for twist robots.
+After=network.target
+
+[Service]
+Type=simple
+User=root
+ExecStart=/usr/bin/bash /opt/ros/humble/share/teleop_twist_joy/launch/teleop.sh
+ExecStop=/usr/bin/killall -INT joy_node teleop_node
+KillSignal=SIGINT
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
