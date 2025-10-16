@@ -19,7 +19,7 @@ teleop_twist_joy_node:
       yaw: 2
     
     scale_angular:
-      roll: 1.0
+      roll: -1.0
       pitch: 0.0
       yaw: 1.0
     
