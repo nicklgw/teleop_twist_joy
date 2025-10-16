@@ -13,3 +13,19 @@ Vector3  angular
 float64 x   # Wx 目标左右桨叶速度Wx  [0.0, 1.0]    0.0为刹车
 float64 y   # -
 float64 z   # Wz 目标角速度Wz       [-1.0, 1.0]
+
+
+手动执行下面命令，创建日志目录
+sudo mkdir -m a=rwx -p /var/log/bzlrobot/teleop_twist_joy
+
+sudo install -Dm644 teleop.service  /usr/lib/systemd/system/teleop.service
+systemctl enable teleop.service
+systemctl start teleop.service
+systemctl stop teleop.service
+systemctl disable teleop.service
+systemctl status teleop.service
+
+journalctl -n 100 -u teleop.service
+
+$ bloom-generate rosdebian
+$ fakeroot debian/rules binary
